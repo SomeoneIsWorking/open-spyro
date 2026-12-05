@@ -82,6 +82,21 @@ and puts the skip buttons held before it back into `m_Held`. The level flyby's t
 runs `LoadLevelScene`, whose `PadReset` clears `m_Held`; a Start still held would then come back as a new
 edge (`~m_Held & input`) and GS_Playing would open the pause menu on it.
 
+## The opening flyby (`TITLE_MODE_ATTRACT`, `TITLE_ATTRACT_FLY_IN`)
+
+The Insomniac panorama before the logo is the title path (`g_pPathTableHead->frame`) in `TITLE_MODE_ATTRACT` (spyro-1 `TSM_Init`).
+`src/overlays/titlescreen/Titlescreen_Update.c` advances the frame by 2 first; while it is below 1100
+it zeroes `g_nTitleMode.idleFrames` and, in sub-state `TITLE_ATTRACT_FLY_IN` (2) from frame 300, a held
+Start or Cross runs `StopSoundVoiceByIndex(g_bSceneSfxVoiceMarker, VOICE_RELEASE)` and sets the frame
+to 1170, where `Titlescreen_Draw` slides the logo in. Frames 0-300, and sub-states 0-1 before the
+flight starts, refuse the press.
+
+The port's Start/Cross skip (`TitleIntroFlyby`) takes that refused range with the guest's own skip:
+it dispatches `StopSoundVoiceByIndex` (`0x80056200`) with the same arguments, writes frame 1168 so the
+update's own `+= 2` lands on 1170, and zeroes `idleFrames` as the update would have that frame. A press
+during sub-states 0-1 (the title data still loading) is held until the flight starts. From frame 300
+the guest's held test stays the owner. Shown in psx-spyro `docs/issues/0261`.
+
 ## The card before the intro (`TSD_Cutscene`), recovered and cancelled
 
 This is the 384-tick card a NEW GAME flies before the intro cutscene, reached from
@@ -236,8 +251,21 @@ Each of these has a named natural terminal writer but no exercised route, so non
   (`m_RescuedDragonMoby->m_Props + 0x34`) is zero it sets `$s4` and takes that same branch; when it is
   non-zero the press only starts `unk_0x5C`, a counter nothing reads, so retail refuses the skip for
   those dragons. The port's Start/Cross skip brings `m_CutsceneTicks` to twice the track length, so the
-  state's own test takes that branch on the next update, for every dragon. m_States 0-3 (fly-in,
-  crystal break) and 5-7 (shrink, return) read no pad.
+  state's own test takes that branch on the next update, for every dragon. m_States 5-7 (shrink,
+  return) read no pad.
+
+  m_States 0-3 (`DRAGON_RESCUE_AURA`, `_SWEEP`, `_LOAD_WAIT`, `_TURN`) read no pad either and run on
+  `g_nDragonRescueTimer` (`+0x3C`) alone (`src/c/DragonRescue_Update.c`, constants in
+  `include/dragon_rescue.h`): AURA leaves at `RESCUE_AURA_FRAMES` (0x30) and sets the sweep length
+  `g_nDragonRescueSweepDurationFrames` (`+0x40`, `RESCUE_SWEEP_MIN_FRAMES..MAX_FRAMES`, 0x40..0x80);
+  SWEEP has two one-shot branches, Spyro's landing animation as the timer crosses length -
+  `RESCUE_LAND_LEAD_FRAMES` (0x10) and his placement at the dragon as it crosses length, and leaves at
+  length + `RESCUE_SETTLE_FRAMES` (0x20); LOAD_WAIT leaves at `RESCUE_LOAD_MIN_FRAMES` (0x10) once
+  `g_nDragonRescueStreamState` has reached `RESCUE_STREAM_RELOAD_LEVEL` (3, the voice uploaded); TURN leaves at `RESCUE_TURN_FRAMES`
+  (0x18). The port's Start/Cross skip (`DragonApproach`) brings the timer to the next of those ticks
+  each update (written as the tick minus `g_nFrameStep`, which the update adds before its tests), so
+  every one-shot branch and terminal runs as the guest wrote it, and then the m_State 4 arm above
+  takes the speech. Shown in psx-spyro `docs/issues/0262`.
 - `GS_GameOver = 5`: **retail skips this one itself, on held Start**, and no document here said so
   until then. `func_8002EDF0` at `0x8002F338` tests `g_Pad.m_Held & 0x800` once
   `g_GameOverTicks >= 0x169` and `g_LoadStage >= 0xB`, then calls `0x8002F344 jal func_8003FDC8`, sets

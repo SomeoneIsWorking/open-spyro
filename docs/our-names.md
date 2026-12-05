@@ -485,6 +485,7 @@ Offsets the port reads inside a named global; they belong in this tree's structu
 | `kEnvironmentOcclusionGroupCount` | `kEnvironment` | `0xC` | - | `titles/spyro1/core/guest_globals.h` |  |
 | `kTitlescreenMode` | `kTitlescreenState` | `0x0` | - | `titles/spyro1/core/guest_globals.h` | m_Mode |
 | `kTitlescreenStage` | `kTitlescreenState` | `0x4` | - | `titles/spyro1/core/guest_globals.h` | m_State |
+| `kTitlescreenTick` | `kTitlescreenState` | `0x8` | `0x80078D80` | `titles/spyro1/core/guest_globals.h` | m_Tick (g_nTitleMode.idleFrames) |
 | `kTitlescreenSubTick` | `kTitlescreenState` | `0xC` | - | `titles/spyro1/core/guest_globals.h` | m_SubTick |
 | `kTitlescreenSubState` | `kTitlescreenState` | `0x10` | - | `titles/spyro1/core/guest_globals.h` | m_SubState |
 | `kTitlescreenDemoType` | `kTitlescreenState` | `0x1C` | - | `titles/spyro1/core/guest_globals.h` | m_DemoType |
@@ -496,6 +497,9 @@ Offsets the port reads inside a named global; they belong in this tree's structu
 | `kDragonCutsceneState` | `kDragonCutscene` | `0x28` | - | `titles/spyro1/core/guest_globals.h` | m_State |
 | `kDragonCutsceneFade` | `kDragonCutscene` | `0x44` | - | `titles/spyro1/core/guest_globals.h` | m_Fade |
 | `kDragonCutsceneTicks` | `kDragonCutscene` | `0x3C` | - | `titles/spyro1/core/guest_globals.h` | m_CutsceneTicks |
+| `kDragonCutsceneApproachLength` | `kDragonCutscene` | `0x40` | `0x80077070` | `titles/spyro1/core/guest_globals.h` | g_nDragonRescueSweepDurationFrames |
+| `kDragonCutsceneCameraLength` | `kDragonCutscene` | `0x4C` | `0x8007707C` | `titles/spyro1/core/guest_globals.h` | g_nDragonRescueCameraPathCount |
+| `kSceneVoice` | `kDragonCutscene` | `0x54` | `0x80077084` | `titles/spyro1/core/guest_globals.h` | g_bSceneSfxVoiceMarker |
 | `kGemDisplay` | `kHud` | `0x0` | - | `titles/spyro1/core/hud/native_hud_collectables.cpp` |  |
 | `kDragonDisplay` | `kHud` | `0x1` | - | `titles/spyro1/core/hud/native_hud_collectables.cpp` |  |
 | `kLifeDisplay` | `kHud` | `0x2` | - | `titles/spyro1/core/hud/native_hud_collectables.cpp` |  |
